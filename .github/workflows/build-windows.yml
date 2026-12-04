@@ -1,0 +1,41 @@
+
+name: Build JoyShockMapper (Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check CMake version
+        run: cmake --version
+
+      - name: Configure CMake
+        run: cmake -S . -B build -A x64 -DSDL=ON
+
+      - name: Build Release
+        run: cmake --build build --config Release --parallel
+
+      - name: Install package
+        run: cmake --install build --config Release --prefix "${{ github.workspace }}/package"
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: JoyShockMapper-SDL3-Windows-x64
+          path: package/
+          if-no-files-found: error
+          retention-days: 30
